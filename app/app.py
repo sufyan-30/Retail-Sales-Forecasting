@@ -409,7 +409,7 @@ with tab_insights:
 
     percent_values = (importances.values / importances.values.sum()) * 100
 
-   fig = go.Figure(go.Bar(
+    fig = go.Figure(go.Bar(
         x=importances.values,
         y=importances.index,
         orientation='h',
