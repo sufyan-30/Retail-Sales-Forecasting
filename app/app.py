@@ -24,6 +24,12 @@ st.set_page_config(
 # ============================================================
 st.markdown("""
 <style>
+    section[data-testid="stSidebar"] > div:first-child {
+        padding-top: 0.1rem !important;
+    }
+    section[data-testid="stSidebar"] .block-container {
+        padding-top: 0.1rem !important;
+    }
     .main { background-color: #F7F8FA; }
     .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1200px; }
 
@@ -60,7 +66,7 @@ st.markdown("""
     }
     /* Section headings - e.g. "1. Store & Date" */
     section[data-testid="stSidebar"] .stMarkdown h3 {
-        font-size: 0.8rem;
+        font-size: 1.15rem;
         font-weight: 800;
         color: #1D4ED8;
         text-transform: uppercase;
@@ -158,6 +164,22 @@ st.markdown("""
     label[data-baseweb="checkbox"] svg {
         fill: #FFFFFF !important;
         stroke: #FFFFFF !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<style>
+    div[data-testid="stSidebarCollapsedControl"] {
+        position: fixed !important;
+        top: 12px !important;
+        left: 12px !important;
+        z-index: 999999 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        background-color: #FFFFFF !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2) !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -452,7 +474,7 @@ with tab_insights:
         marker_color='#2563EB',
         text=[f"{p:.1f}%" for p in percent_values],
         textposition='outside',
-        textfont=dict(size=14, color='#111827', family='Arial Black'),
+        textfont=dict(size=10, color='#111827', family='Arial Black'),
         cliponaxis=False
     ))
     fig.update_layout(
@@ -463,7 +485,7 @@ with tab_insights:
         margin=dict(l=10, r=60, t=10, b=10),
         plot_bgcolor='white',
         paper_bgcolor='white',
-        font=dict(size=15, color='#111827')
+        font=dict(size=17, color='#111827')
     )
     st.plotly_chart(fig, use_container_width=True)
     st.caption(
