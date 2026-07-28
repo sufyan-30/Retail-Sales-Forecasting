@@ -5,6 +5,7 @@ import joblib
 from datetime import datetime
 import io
 import plotly.graph_objects as go
+from zoneinfo import ZoneInfo
 
 # ============================================================
 # PAGE CONFIG
@@ -278,10 +279,12 @@ with st.sidebar:
     competition_since_year = st.number_input("Competitor open since - year", min_value=0, max_value=2026, value=0,
                                               help="The year the nearest competitor opened. Leave at 0 if unknown.")
 
-    promo2_since_week = st.slider("Recurring promo active since - week of year", 0, 52, 0,
-                                   help="Only relevant if 'recurring promotion' is checked above.")
-    promo2_since_year = st.number_input("Recurring promo active since - year", min_value=0, max_value=2026, value=0,
-                                         help="Only relevant if 'recurring promotion' is checked above.")
+    if promo2:
+        promo2_since_week = st.slider("Recurring promo active since — week of year", 1, 52, 13)
+        promo2_since_year = st.number_input("Recurring promo active since — year", min_value=2010, max_value=2026, value=2020)
+    else:
+        promo2_since_week = 0
+        promo2_since_year = 0
 
     st.markdown("### 4. Your Inventory Planning Assumptions")
     lead_time_days = st.slider(
@@ -343,7 +346,19 @@ tab_predict, tab_insights, tab_history, tab_about = st.tabs(
 )
 
 with tab_predict:
-    if predict_clicked:
+        if predict_clicked:
+            missing_important_info = []
+            if competition_distance == 1000 and competition_since_year == 0:
+            missing_important_info.append("competitor distance/age")
+            if not promo and not promo2:
+                missing_important_info.append("promotion status")
+
+        if missing_important_info and predict_clicked:
+            st.warning(
+            f"You're using default values for: {', '.join(missing_important_info)}. "
+            "These strongly affect the prediction — for a more accurate forecast, set them "
+            "to match the real store if you know them."
+            )
         if (
             store_type_label is None or
             assortment_label is None or
@@ -377,7 +392,7 @@ with tab_predict:
         )
 
         record = {
-            "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "Timestamp": datetime.now(ZoneInfo("Asia/Karachi")).strftime("%Y-%m-%d %H:%M"),
             "Store": store_id,
             "Date": date_input.strftime("%Y-%m-%d"),
             "Predicted_Revenue_Rs": round(predicted_sales, 0),
