@@ -346,26 +346,24 @@ tab_predict, tab_insights, tab_history, tab_about = st.tabs(
 )
 
 with tab_predict:
-        if predict_clicked:
-            missing_important_info = []
-            if competition_distance == 1000 and competition_since_year == 0:
-            missing_important_info.append("competitor distance/age")
-            if not promo and not promo2:
-                missing_important_info.append("promotion status")
-
-        if missing_important_info and predict_clicked:
-            st.warning(
-            f"You're using default values for: {', '.join(missing_important_info)}. "
-            "These strongly affect the prediction — for a more accurate forecast, set them "
-            "to match the real store if you know them."
-            )
-        if (
-            store_type_label is None or
-            assortment_label is None or
-            state_holiday_label is None
-        ):
+    if predict_clicked:
+        if store_type_label is None or assortment_label is None or state_holiday_label is None:
             st.warning("Please complete all required fields before running the forecast.")
             st.stop()
+
+        missing_important_info = []
+        if competition_distance == 1000 and competition_since_year == 0:
+            missing_important_info.append("competitor distance/age")
+        if not promo and not promo2:
+            missing_important_info.append("promotion status")
+
+        if missing_important_info:
+            st.warning(
+                "You're using default values for: " + ", ".join(missing_important_info) +
+                ". These strongly affect the prediction - for a more accurate forecast, "
+                "set them to match the real store if you know them."
+            )
+
         input_row = build_input_row()
         predicted_sales = float(model.predict(input_row)[0])
         inv = calculate_inventory_recommendation(predicted_sales, safety_stock_days, lead_time_days)
