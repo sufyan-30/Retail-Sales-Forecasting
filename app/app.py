@@ -280,8 +280,14 @@ with st.sidebar:
                                               help="The year the nearest competitor opened. Leave at 0 if unknown.")
 
     if promo2:
-        promo2_since_week = st.slider("Recurring promo active since — week of year", 1, 52, 13)
-        promo2_since_year = st.number_input("Recurring promo active since — year", min_value=2010, max_value=2026, value=2020)
+        with st.container(border=True):
+            promo2_start_date = st.date_input(
+                "Recurring promo started on",
+                value=datetime(2020, 1, 1),
+                help="The date this store first joined the recurring promotion cycle."
+            )
+        promo2_since_week = promo2_start_date.isocalendar()[1]
+        promo2_since_year = promo2_start_date.year
     else:
         promo2_since_week = 0
         promo2_since_year = 0
