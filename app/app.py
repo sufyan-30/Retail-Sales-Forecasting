@@ -47,8 +47,9 @@ st.markdown("""
         margin-bottom: 0.6rem;
     }
     .metric-help {
-        font-size: 0.85rem;
-        color: #6B7280;
+        font-size: 0.92rem !important;
+        font-weight: 600 !important;
+        color: #4B5563 !important;
         margin-top: -0.6rem;
         margin-bottom: 0.6rem;
     }
@@ -104,13 +105,23 @@ st.markdown("""
     }
 
     .footer-note { font-size: 0.8rem; color: #9CA3AF; margin-top: 2rem; }
-    .main p, .main li, .main .stMarkdown, .main .stCaption,
-    div[data-testid="stMarkdownContainer"] p {
+    .main p, .main li, .main .stMarkdown,
+    div[data-testid="stMarkdownContainer"] p,
+    div[data-testid="stMarkdownContainer"] li {
         font-weight: 600 !important;
         color: #1F2937 !important;
+        font-size: 1.02rem !important;
+        line-height: 1.6 !important;
+    }
+    div[data-testid="stCaptionContainer"] p,
+    .main .stCaption {
+        font-weight: 600 !important;
+        color: #374151 !important;
+        font-size: 0.95rem !important;
     }
     .main table td, .main table th {
         font-weight: 600 !important;
+        font-size: 0.98rem !important;
     }
     /* Checkbox - covers multiple Streamlit DOM versions */
     label[data-baseweb="checkbox"] span:first-child,
@@ -396,20 +407,25 @@ with tab_insights:
     importances.index = [FRIENDLY_NAMES.get(i, i) for i in importances.index]
     importances = importances.sort_values(ascending=True).tail(10)
 
+    percent_values = (importances.values / importances.values.sum()) * 100
+
     fig = go.Figure(go.Bar(
         x=importances.values,
         y=importances.index,
         orientation='h',
-        marker_color='#2563EB'
+        marker_color='#2563EB',
+        text=[f"{p:.1f}%" for p in percent_values],
+        textposition='outside',
+        textfont=dict(size=14, color='#111827', family='Arial Black')
     ))
     fig.update_layout(
-        xaxis_title="Relative importance (higher = bigger influence on the prediction)",
+        xaxis_title="<b>Relative Importance (%)</b>",
         yaxis_title="",
         height=420,
-        margin=dict(l=10, r=10, t=10, b=10),
+        margin=dict(l=10, r=60, t=10, b=10),
         plot_bgcolor='white',
         paper_bgcolor='white',
-        font=dict(size=13, color='#1F2937')
+        font=dict(size=15, color='#111827')
     )
     st.plotly_chart(fig, use_container_width=True)
     st.caption(
@@ -421,13 +437,13 @@ with tab_insights:
     m1, m2, m3 = st.columns(3)
     with m1:
         st.metric("Average Error (MAE)", "Rs. 778")
-        st.markdown('<div class="metric-help">On a typical day, the prediction is off by about Rs. 587 in either direction.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="metric-help">On a typical day, the prediction is off by about Rs. 778 in either direction.</div>', unsafe_allow_html=True)
     with m2:
         st.metric("Typical Error Size (RMSE)", "Rs. 1,167")
         st.markdown('<div class="metric-help">Similar to average error, but penalizes rare, larger mistakes more heavily.</div>', unsafe_allow_html=True)
     with m3:
         st.metric("Prediction Reliability (R²)", "86%")
-        st.markdown('<div class="metric-help">The model explains about 91% of the day-to-day variation in sales - considered a strong result.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="metric-help">The model explains about 86% of the day-to-day variation in sales - considered a strong result.</div>', unsafe_allow_html=True)
 
 with tab_history:
     st.markdown('<div class="section-label">Session Prediction Log</div>', unsafe_allow_html=True)
