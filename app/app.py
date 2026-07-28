@@ -409,18 +409,20 @@ with tab_insights:
 
     percent_values = (importances.values / importances.values.sum()) * 100
 
-    fig = go.Figure(go.Bar(
+   fig = go.Figure(go.Bar(
         x=importances.values,
         y=importances.index,
         orientation='h',
         marker_color='#2563EB',
         text=[f"{p:.1f}%" for p in percent_values],
         textposition='outside',
-        textfont=dict(size=14, color='#111827', family='Arial Black')
+        textfont=dict(size=14, color='#111827', family='Arial Black'),
+        cliponaxis=False
     ))
     fig.update_layout(
         xaxis_title="<b>Relative Importance (%)</b>",
         yaxis_title="",
+        xaxis=dict(range=[0, importances.values.max() * 1.25]),
         height=420,
         margin=dict(l=10, r=60, t=10, b=10),
         plot_bgcolor='white',
