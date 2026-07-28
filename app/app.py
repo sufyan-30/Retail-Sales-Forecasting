@@ -138,10 +138,16 @@ st.markdown("""
 # ============================================================
 # LOAD MODEL
 # ============================================================
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 @st.cache_resource
 def load_model():
-    model = joblib.load('model/rf_sales_model.pkl')
-    feature_columns = joblib.load('model/feature_columns.pkl')
+    model_path = os.path.join(BASE_DIR, 'model', 'rf_sales_model.pkl')
+    columns_path = os.path.join(BASE_DIR, 'model', 'feature_columns.pkl')
+    model = joblib.load(model_path)
+    feature_columns = joblib.load(columns_path)
     return model, feature_columns
 
 try:
@@ -420,7 +426,7 @@ with tab_insights:
         st.metric("Typical Error Size (RMSE)", "Rs. 1,167")
         st.markdown('<div class="metric-help">Similar to average error, but penalizes rare, larger mistakes more heavily.</div>', unsafe_allow_html=True)
     with m3:
-        st.metric("Prediction Reliability (R²)", "0.86")
+        st.metric("Prediction Reliability (R²)", "86%")
         st.markdown('<div class="metric-help">The model explains about 91% of the day-to-day variation in sales - considered a strong result.</div>', unsafe_allow_html=True)
 
 with tab_history:
