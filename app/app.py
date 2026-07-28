@@ -58,10 +58,25 @@ st.markdown("""
         background-color: #EFF6FF;
         border-right: 1px solid #DBEAFE;
     }
+    /* Section headings - e.g. "1. Store & Date" */
     section[data-testid="stSidebar"] .stMarkdown h3 {
-        font-size: 1.05rem;
-        color: #111827;
-        margin-top: 1.2rem;
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #1D4ED8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-top: 1.8rem;
+        margin-bottom: 0.8rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid #BFDBFE;
+    }
+
+    /* Field labels - e.g. "Store ID", "Store type" */
+    section[data-testid="stSidebar"] label p,
+    section[data-testid="stSidebar"] label {
+        color: #111827 !important;
+        font-weight: 700 !important;
+        font-size: 0.92rem !important;
     }
 
     div[data-testid="stMetric"] {
@@ -259,6 +274,20 @@ with st.sidebar:
                          help="Check this if the store is running a short-term sale or discount on the forecast date.")
     promo2 = st.checkbox("Store takes part in a recurring promotion cycle", value=False,
                           help="Some stores run the same promotion repeatedly (e.g. every quarter). Check this if that applies.")
+    
+    if promo2:
+        with st.container(border=True):
+            promo2_start_date = st.date_input(
+                "Recurring promo started on",
+                value=datetime(2020, 1, 1),
+                help="The date this store first joined the recurring promotion cycle."
+            )
+        promo2_since_week = promo2_start_date.isocalendar()[1]
+        promo2_since_year = promo2_start_date.year
+    else:
+        promo2_since_week = 0
+        promo2_since_year = 0
+    
     state_holiday_label = st.selectbox(
         "State holiday",
         options=[None] + list(STATE_HOLIDAY_MAP.keys()),
@@ -279,18 +308,6 @@ with st.sidebar:
     competition_since_year = st.number_input("Competitor open since - year", min_value=0, max_value=2026, value=0,
                                               help="The year the nearest competitor opened. Leave at 0 if unknown.")
 
-    if promo2:
-        with st.container(border=True):
-            promo2_start_date = st.date_input(
-                "Recurring promo started on",
-                value=datetime(2020, 1, 1),
-                help="The date this store first joined the recurring promotion cycle."
-            )
-        promo2_since_week = promo2_start_date.isocalendar()[1]
-        promo2_since_year = promo2_start_date.year
-    else:
-        promo2_since_week = 0
-        promo2_since_year = 0
 
     st.markdown("### 4. Your Inventory Planning Assumptions")
     lead_time_days = st.slider(
