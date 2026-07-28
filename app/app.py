@@ -325,11 +325,19 @@ with st.sidebar:
         "Distance to nearest competitor (meters)", 0, 50000, 1000, step=50,
         help="How far away the closest competing store is. Closer competitors tend to reduce sales."
     )
-    competition_since_month = st.slider("Competitor open since - month", 0, 12, 0,
-                                         help="The month the nearest competitor opened. Leave at 0 if unknown.")
-    competition_since_year = st.number_input("Competitor open since - year", min_value=0, max_value=2026, value=0,
-                                              help="The year the nearest competitor opened. Leave at 0 if unknown.")
+    competition_date_unknown = st.checkbox("I don't know when the competitor opened", value=True)
 
+    if not competition_date_unknown:
+        competition_open_date = st.date_input(
+            "Competitor opened on",
+            value=datetime(2015, 1, 1),
+            help="The approximate date the nearest competitor store opened."
+        )
+        competition_since_month = competition_open_date.month
+        competition_since_year = competition_open_date.year
+    else:
+        competition_since_month = 0
+        competition_since_year = 0
 
     st.markdown("### 4. Your Inventory Planning Assumptions")
     lead_time_days = st.slider(
