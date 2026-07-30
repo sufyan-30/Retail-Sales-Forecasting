@@ -34,7 +34,7 @@ st.markdown("""
     .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1200px; }
 
     .app-title {
-        font-size: 2.4rem;
+        font-size: 2.0rem;
         font-weight: 700;
         color: #111827;
         margin-bottom: 0.2rem;
@@ -71,10 +71,10 @@ st.markdown("""
         color: #1D4ED8;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        margin-top: 1.8rem;
+        margin-top: 0rem;
         margin-bottom: 0.8rem;
         padding-bottom: 0.4rem;
-        border-bottom: 2px solid #BFDBFE;
+        border-bottom: 4px solid #BFDBFE;
     }
 
     /* Field labels - e.g. "Store ID", "Store type" */
@@ -82,12 +82,12 @@ st.markdown("""
     section[data-testid="stSidebar"] label {
         color: #111827 !important;
         font-weight: 700 !important;
-        font-size: 0.92rem !important;
+        font-size: 1.0rem !important;
     }
 
     div[data-testid="stMetric"] {
         background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
+        border: 3px solid #E5E7EB;
         border-radius: 10px;
         padding: 1rem 1.2rem;
         box-shadow: 0 1px 2px rgba(0,0,0,0.04);
@@ -95,11 +95,11 @@ st.markdown("""
     div[data-testid="stMetricLabel"] > div {
         color: #374151 !important;
         font-weight: 600 !important;
-        font-size: 0.95rem !important;
+        font-size: 1.0rem !important;
     }
     div[data-testid="stMetricValue"] {
         color: #111827 !important;
-        font-size: 1.9rem !important;
+        font-size: 1.0rem !important;
     }
 
     div[data-testid="stButton"] button, .stButton>button {
@@ -126,13 +126,13 @@ st.markdown("""
         transform: translateY(-2px);
     }
 
-    .footer-note { font-size: 0.8rem; color: #9CA3AF; margin-top: 2rem; }
+    .footer-note { font-size: 0.9rem; color: #9CA3AF; margin-top: 2rem; }
     .main p, .main li, .main .stMarkdown,
     div[data-testid="stMarkdownContainer"] p,
     div[data-testid="stMarkdownContainer"] li {
         font-weight: 600 !important;
         color: #1F2937 !important;
-        font-size: 1.02rem !important;
+        font-size: 1.05rem !important;
         line-height: 1.6 !important;
     }
     div[data-testid="stCaptionContainer"] p,
@@ -165,6 +165,32 @@ st.markdown("""
         fill: #FFFFFF !important;
         stroke: #FFFFFF !important;
     }
+    /* ---------- Store Profile Expander ---------- */
+
+    /* Expander title */
+    .streamlit-expanderHeader,
+    details summary,
+    details summary p {
+        font-size: 0.88rem !important;
+        font-weight: 600 !important;
+    }
+
+    /* Auto-filled values inside expander */
+    details div[data-testid="stMarkdownContainer"] p,
+    details .stMarkdown p {
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+        line-height: 1.35 !important;
+
+    /* Reduce spacing between sidebar widgets */
+        section[data-testid="stSidebar"] .stSelectbox {
+        margin-bottom: -18px !important;
+}
+
+        section[data-testid="stSidebar"] .stDateInput {
+        margin-top: -15px !important;
+}
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -212,6 +238,15 @@ except Exception as e:
 STATE_HOLIDAY_MAP = {"Regular day (no holiday)": 0, "Public holiday": 1, "Easter holiday": 2, "Christmas": 3}
 STORE_TYPE_MAP = {"Type A": 0, "Type B": 1, "Type C": 2, "Type D": 3}
 ASSORTMENT_MAP = {"Basic": 0, "Extra": 1, "Extended": 2}
+RAW_STORE_TYPE_MAP = {'a': 0, 'b': 1, 'c': 2, 'd': 3}
+RAW_ASSORTMENT_MAP = {'a': 0, 'b': 1, 'c': 2}
+
+@st.cache_data
+def load_store_lookup():
+    path = os.path.join(BASE_DIR, 'data', 'store_lookup.csv')
+    return pd.read_csv(path)
+
+store_lookup = load_store_lookup()
 
 FRIENDLY_NAMES = {
     "Store": "Store identity / location",
@@ -237,6 +272,15 @@ FRIENDLY_NAMES = {
 if "history" not in st.session_state:
     st.session_state.history = []
 
+if "forecast_generated" not in st.session_state:
+    st.session_state.forecast_generated = False
+
+if "forecast_result" not in st.session_state:
+    st.session_state.forecast_result = None
+
+if "forecast_record" not in st.session_state:
+    st.session_state.forecast_record = None
+
 # ============================================================
 # HEADER
 # ============================================================
@@ -252,15 +296,17 @@ with st.expander("New here? Read this quick guide before you start"):
 then converts that prediction into practical stock-ordering guidance.
 
 **How to use it:**
-1. In the sidebar, describe the store and the day you want to forecast (store type, promotions, holidays, competition).
-2. Set your own business assumptions - how long your supplier takes to deliver (lead time), and how much safety buffer you want to keep.
-3. Click **Run Forecast**.
-4. Read the four result cards - each one is explained in plain language right below it.
+1. In the sidebar, pick a **Store ID** and the **date** you want to forecast - the store's own details
+   (type, assortment, nearby competition) are filled in automatically from historical records.
+2. Tell it about that specific day - is a promotion running, is it a holiday.
+3. Set your own business assumptions - how long your supplier takes to deliver (lead time), and how much
+   safety buffer you want to keep.
+4. Click **Run Forecast**, and read the four result cards - each one is explained in plain language right below it.
 
-**Important note on the numbers:** every value shown is in **Rupees (revenue value)**, not physical unit counts -
+**Important note on the numbers:** every value shown is in **US Dollars (revenue value)**, not physical unit counts -
 the training data only records how much money a store made per day, not how many items were sold.
-So "Recommended Weekly Order: Rs. 46,000" means *"plan to restock roughly Rs. 46,000 worth of goods,"*
-not a piece count. This is the correct way to use this model given the available data.
+So a "Recommended Weekly Order" of \\$46,000 simply means: plan to restock roughly \\$46,000 worth of goods,
+not a specific number of items. This is the correct way to use this model given the available data.
     """)
 
 # ============================================================
@@ -268,78 +314,33 @@ not a piece count. This is the correct way to use this model given the available
 # ============================================================
 with st.sidebar:
     st.markdown("### 1. Store & Date")
-    store_id = st.number_input(
-        "Store ID", min_value=1, max_value=1115, value=1, step=1,
-        help="A number from 1 to 1115 identifying which store you're forecasting for (matches store IDs in the training data)."
+    store_id = st.selectbox(
+        "Store ID", options=sorted(store_lookup['Store'].unique()),
+        help="Store details (type, assortment, competition) are filled in automatically from our records."
     )
+    from datetime import date
+
     date_input = st.date_input(
-        "Date to forecast", value=datetime.today(),
-        help="The day you want a revenue prediction for. The model uses the day of week, month, and season from this date."
-    )
-    store_type_label = st.selectbox(
-        "Store type",
-        options=[None] + list(STORE_TYPE_MAP.keys()),
-        index=0,
-        format_func=lambda x: "Select Store Type" if x is None else x,
-        help="The store's format category, as classified in the original retail chain's records (A-D)."
-    )
-    assortment_label = st.selectbox(
-        "Product assortment level",
-        options=[None] + list(ASSORTMENT_MAP.keys()),
-        index=0,
-        format_func=lambda x: "Select Product Assortment" if x is None else x,
-        help="How wide the product range is: Basic (limited range), Extra (wider range), Extended (widest range)."
+        "Date to forecast",
+        value=date.today(),
+        min_value=date.today()
     )
 
-    st.markdown("### 2. Promotions & Holidays")
+    store_row = store_lookup[store_lookup['Store'] == store_id].iloc[0]
+
+    with st.expander("View store profile (auto-filled)"):
+        st.markdown(f"**Store Type:** {store_row['StoreType'].upper()}")
+        st.markdown(f"**Assortment:** {store_row['Assortment'].upper()}")
+        st.markdown(f"**Competition Distance:** {store_row['CompetitionDistance']:.0f} m")
+        st.markdown(f"**Recurring Promotion:** {'Yes' if store_row['Promo2']==1 else 'No'}")
+
+    st.markdown("### 2. Today's Promotions & Holidays")
     promo = st.checkbox("A promotion is running on this day", value=False,
                          help="Check this if the store is running a short-term sale or discount on the forecast date.")
-    promo2 = st.checkbox("Store takes part in a recurring promotion cycle", value=False,
-                          help="Some stores run the same promotion repeatedly (e.g. every quarter). Check this if that applies.")
-    
-    if promo2:
-        with st.container(border=True):
-            promo2_start_date = st.date_input(
-                "Recurring promo started on",
-                value=datetime(2020, 1, 1),
-                help="The date this store first joined the recurring promotion cycle."
-            )
-        promo2_since_week = promo2_start_date.isocalendar()[1]
-        promo2_since_year = promo2_start_date.year
-    else:
-        promo2_since_week = 0
-        promo2_since_year = 0
-    
-    state_holiday_label = st.selectbox(
-        "State holiday",
-        options=[None] + list(STATE_HOLIDAY_MAP.keys()),
-        index=0,
-        format_func=lambda x: "Select State Holiday" if x is None else x,
-        help="Is the forecast date a public holiday, Easter, or Christmas?"
-    )
-    school_holiday = st.checkbox("Schools are closed on this day", value=False,
-                                  help="School holidays can change local shopping patterns.")
+    state_holiday_label = st.selectbox("State holiday", list(STATE_HOLIDAY_MAP.keys()))
+    school_holiday = st.checkbox("Schools are closed on this day", value=False)
 
-    st.markdown("### 3. Nearby Competition")
-    competition_distance = st.slider(
-        "Distance to nearest competitor (meters)", 0, 50000, 1000, step=50,
-        help="How far away the closest competing store is. Closer competitors tend to reduce sales."
-    )
-    competition_date_unknown = st.checkbox("I don't know when the competitor opened", value=True)
-
-    if not competition_date_unknown:
-        competition_open_date = st.date_input(
-            "Competitor opened on",
-            value=datetime(2015, 1, 1),
-            help="The approximate date the nearest competitor store opened."
-        )
-        competition_since_month = competition_open_date.month
-        competition_since_year = competition_open_date.year
-    else:
-        competition_since_month = 0
-        competition_since_year = 0
-
-    st.markdown("### 4. Your Inventory Planning Assumptions")
+    st.markdown("### 3. Your Inventory Planning Assumptions")
     lead_time_days = st.slider(
         "Supplier delivery time (days)", 1, 14, 2,
         help="How many days it usually takes for new stock to arrive after you place an order with your supplier. "
@@ -358,28 +359,28 @@ with st.sidebar:
 # ============================================================
 def build_input_row():
     day_of_week = date_input.isoweekday()
+    promo_interval_raw = store_row['PromoInterval']
     row = {
         "Store": store_id,
         "DayOfWeek": day_of_week,
         "Promo": 1 if promo else 0,
         "StateHoliday": STATE_HOLIDAY_MAP[state_holiday_label],
         "SchoolHoliday": 1 if school_holiday else 0,
-        "StoreType": STORE_TYPE_MAP[store_type_label],
-        "Assortment": ASSORTMENT_MAP[assortment_label],
-        "CompetitionDistance": competition_distance,
-        "CompetitionOpenSinceMonth": competition_since_month,
-        "CompetitionOpenSinceYear": competition_since_year,
-        "Promo2": 1 if promo2 else 0,
-        "Promo2SinceWeek": promo2_since_week,
-        "Promo2SinceYear": promo2_since_year,
-        "PromoInterval": 1 if promo2 else 0,
+        "StoreType": RAW_STORE_TYPE_MAP[store_row['StoreType']],
+        "Assortment": RAW_ASSORTMENT_MAP[store_row['Assortment']],
+        "CompetitionDistance": store_row['CompetitionDistance'],
+        "CompetitionOpenSinceMonth": store_row['CompetitionOpenSinceMonth'],
+        "CompetitionOpenSinceYear": store_row['CompetitionOpenSinceYear'],
+        "Promo2": store_row['Promo2'],
+        "Promo2SinceWeek": store_row['Promo2SinceWeek'],
+        "Promo2SinceYear": store_row['Promo2SinceYear'],
+        "PromoInterval": 0 if (pd.isna(promo_interval_raw) or promo_interval_raw == 'None') else 1,
         "Year": date_input.year,
         "Month": date_input.month,
         "Day": date_input.day,
         "WeekOfYear": date_input.isocalendar()[1],
     }
-    df_row = pd.DataFrame([row]).reindex(columns=feature_columns)
-    return df_row
+    return pd.DataFrame([row]).reindex(columns=feature_columns)
 
 def calculate_inventory_recommendation(predicted_sales, safety_stock_days, lead_time_days):
     safety_stock_value = predicted_sales * safety_stock_days
@@ -399,62 +400,92 @@ tab_predict, tab_insights, tab_history, tab_about = st.tabs(
 )
 
 with tab_predict:
+    right_col1, right_col2 = st.columns([8, 2])
+
+    with right_col2:
+        if st.session_state.forecast_generated:
+            if st.button("New Forecast", key="new_forecast", use_container_width=True):
+                st.session_state.forecast_generated = False
+                st.session_state.forecast_result = None
+                st.session_state.forecast_record = None
+                st.rerun()
+    # ---------- Run prediction only once ----------
     if predict_clicked:
-        if store_type_label is None or assortment_label is None or state_holiday_label is None:
-            st.warning("Please complete all required fields before running the forecast.")
-            st.stop()
-
-        missing_important_info = []
-        if competition_distance == 1000 and competition_since_year == 0:
-            missing_important_info.append("competitor distance/age")
-        if not promo and not promo2:
-            missing_important_info.append("promotion status")
-
-        if missing_important_info:
-            st.warning(
-                "You're using default values for: " + ", ".join(missing_important_info) +
-                ". These strongly affect the prediction - for a more accurate forecast, "
-                "set them to match the real store if you know them."
-            )
 
         input_row = build_input_row()
+
         predicted_sales = float(model.predict(input_row)[0])
-        inv = calculate_inventory_recommendation(predicted_sales, safety_stock_days, lead_time_days)
+
+        inv = calculate_inventory_recommendation(
+        predicted_sales,
+        safety_stock_days,
+        lead_time_days
+        )
+
+        st.session_state.forecast_generated = True
+
+        st.session_state.forecast_result = {
+            "predicted_sales": predicted_sales,
+            "inventory": inv,
+            "store": store_id,
+            "date": date_input,
+            "lead_time": lead_time_days,
+            "safety_days": safety_stock_days
+        }
+        record = {
+            "Timestamp": datetime.now(ZoneInfo("Asia/Karachi")).strftime("%Y-%m-%d %H:%M"),
+            "Store": store_id,
+            "Date": date_input.strftime("%Y-%m-%d"),
+            "Predicted_Revenue_$": round(predicted_sales, 0),
+            "Safety_Stock_$": inv["safety_stock_value_rs"],
+            "Reorder_Point_$": inv["reorder_point_value_rs"],
+            "Recommended_Weekly_Order_$": inv["recommended_weekly_order_value_rs"],
+        }
+        
+        st.session_state.history.append(record)
+        st.session_state.forecast_record = record
+
+        st.rerun()
+    # ---------- Show saved prediction ----------
+    if st.session_state.forecast_generated:
+
+        result = st.session_state.forecast_result
+
+        predicted_sales = result["predicted_sales"]
+        inv = result["inventory"]
+        store_id = result["store"]
+        date_input = result["date"]
+        lead_time_days = result["lead_time"]
+        safety_stock_days = result["safety_days"]
+
+        st.markdown(
+                f"**Store #{store_id}** &nbsp;|&nbsp; **{date_input.strftime('%A, %d %B %Y')}**"
+        )
 
         st.markdown('<div class="section-label">Forecast Result</div>', unsafe_allow_html=True)
         c1, c2, c3, c4 = st.columns(4)
 
         with c1:
-            st.metric("Predicted Daily Revenue", f"Rs. {predicted_sales:,.0f}")
+            st.metric("Predicted Daily Revenue", f" ${predicted_sales:,.0f}")
             st.markdown('<div class="metric-help">Expected total sales for this store on this day.</div>', unsafe_allow_html=True)
         with c2:
-            st.metric("Safety Stock Value", f"Rs. {inv['safety_stock_value_rs']:,.0f}")
+            st.metric("Safety Stock Value", f" ${inv['safety_stock_value_rs']:,.0f}")
             st.markdown(f'<div class="metric-help">Extra buffer stock to hold: predicted revenue × {safety_stock_days} buffer day(s) you set.</div>', unsafe_allow_html=True)
         with c3:
-            st.metric("Reorder Point Value", f"Rs. {inv['reorder_point_value_rs']:,.0f}")
+            st.metric("Reorder Point Value", f" ${inv['reorder_point_value_rs']:,.0f}")
             st.markdown(f'<div class="metric-help">Stock level at which to place a new order: covers {lead_time_days} day(s) of delivery time, plus the safety buffer.</div>', unsafe_allow_html=True)
         with c4:
-            st.metric("Recommended Weekly Order", f"Rs. {inv['recommended_weekly_order_value_rs']:,.0f}")
+            st.metric("Recommended Weekly Order", f" ${inv['recommended_weekly_order_value_rs']:,.0f}")
             st.markdown('<div class="metric-help">Suggested value of stock to order for the next 7 days, based on today\'s predicted pace of sales.</div>', unsafe_allow_html=True)
 
         st.info(
-            "All figures are **revenue values in Rupees**, not item counts - the model predicts money earned per day, "
+            "All figures are **revenue values in US Dollars**, not item counts - the model predicts money earned per day, "
             "since that is what the underlying sales data records."
         )
 
-        record = {
-            "Timestamp": datetime.now(ZoneInfo("Asia/Karachi")).strftime("%Y-%m-%d %H:%M"),
-            "Store": store_id,
-            "Date": date_input.strftime("%Y-%m-%d"),
-            "Predicted_Revenue_Rs": round(predicted_sales, 0),
-            "Safety_Stock_Rs": inv["safety_stock_value_rs"],
-            "Reorder_Point_Rs": inv["reorder_point_value_rs"],
-            "Recommended_Weekly_Order_Rs": inv["recommended_weekly_order_value_rs"],
-        }
-        st.session_state.history.append(record)
 
         st.markdown('<div class="section-label">Download This Forecast</div>', unsafe_allow_html=True)
-        report_df = pd.DataFrame([record])
+        report_df = pd.DataFrame([st.session_state.forecast_record])
         csv_buffer = io.StringIO()
         report_df.to_csv(csv_buffer, index=False)
         st.download_button(
@@ -482,7 +513,7 @@ with tab_insights:
         marker_color='#2563EB',
         text=[f"{p:.1f}%" for p in percent_values],
         textposition='outside',
-        textfont=dict(size=10, color='#111827', family='Arial Black'),
+        textfont=dict(size=12, color='#111827'),
         cliponaxis=False
     ))
     fig.update_layout(
@@ -504,10 +535,10 @@ with tab_insights:
     st.markdown('<div class="section-label">How Accurate Is This Model</div>', unsafe_allow_html=True)
     m1, m2, m3 = st.columns(3)
     with m1:
-        st.metric("Average Error (MAE)", "Rs. 778")
-        st.markdown('<div class="metric-help">On a typical day, the prediction is off by about Rs. 778 in either direction.</div>', unsafe_allow_html=True)
+        st.metric("Average Error (MAE)", "$778")
+        st.markdown('<div class="metric-help">On a typical day, the prediction is off by about $778 in either direction.</div>', unsafe_allow_html=True)
     with m2:
-        st.metric("Typical Error Size (RMSE)", "Rs. 1,167")
+        st.metric("Typical Error Size (RMSE)", "$1,167")
         st.markdown('<div class="metric-help">Similar to average error, but penalizes rare, larger mistakes more heavily.</div>', unsafe_allow_html=True)
     with m3:
         st.metric("Prediction Reliability (R²)", "86%")
@@ -519,6 +550,17 @@ with tab_history:
         st.info("No predictions yet in this session. Run a forecast to see it logged here.")
     else:
         hist_df = pd.DataFrame(st.session_state.history)
+
+        currency_columns = [
+            "Predicted_Revenue_$",
+            "Safety_Stock_$",
+            "Reorder_Point_$",
+            "Recommended_Weekly_Order_$"
+        ]
+
+        for col in currency_columns:
+            hist_df[col] = hist_df[col].map(lambda x: f"${x:,.0f}")
+
         st.dataframe(hist_df, use_container_width=True, hide_index=True)
         csv_buffer = io.StringIO()
         hist_df.to_csv(csv_buffer, index=False)
@@ -537,9 +579,13 @@ with tab_about:
 | **Algorithm** | Random Forest Regressor (scikit-learn) |
 | **Trained on** | Rossmann Store Sales dataset (Kaggle) |
 | **Training data size** | 844,392 daily sales records, across 1,115 stores, after removing closed-store days |
-| **Target predicted** | Daily store revenue (Rupees) |
+| **Target predicted** | Daily store revenue (US Dollars) |
 | **Evaluation method** | 70% train / 15% validation / 15% test split; final metrics measured on the untouched test set |
 | **Models compared** | Random Forest, XGBoost, LightGBM - Random Forest performed best |
+    """)
+    st.markdown('<div class="section-label">About the Developer</div>', unsafe_allow_html=True)
+    st.markdown("""
+**MUHAMMAD SUFYAN** · [LinkedIn](https://linkedin.com/in/sufyan30) · [Email](mailto:sufyan30rsk@email.com)
     """)
     st.markdown('<div class="section-label">Known Limitations</div>', unsafe_allow_html=True)
     st.markdown("""
@@ -551,7 +597,8 @@ with tab_about:
     """)
 
 st.markdown(
-    '<div class="footer-note">Retail Sales Forecasting & Inventory Planning System - built with a '
-    'Random Forest model trained on the Rossmann Store Sales dataset.</div>',
+    '<div class="footer-note">Retail Sales Forecasting & Inventory Planning System - built by '
+    'MUHAMMAD SUFYAN | <a href="https://linkedin.com/in/sufyan30" target="_blank">LinkedIn</a> | '
+    '<a href="mailto:sufyan30rsk@email.com">Email</a></div>',
     unsafe_allow_html=True
 )
