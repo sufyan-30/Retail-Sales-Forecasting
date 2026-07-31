@@ -592,7 +592,7 @@ with tab_about:
     """)
     st.markdown('<div class="section-label">About the Developer</div>', unsafe_allow_html=True)
     st.markdown("""
-**MUHAMMAD SUFYAN** · [LinkedIn](https://linkedin.com/in/sufyan30) · [Email](mailto:sufyan30rsk@email.com)
+**MUHAMMAD SUFYAN** · [LinkedIn](https://linkedin.com/in/sufyan30) · [Email](mailto:sufyan30rsk@gmail.com)
     """)
     st.markdown('<div class="section-label">Known Limitations</div>', unsafe_allow_html=True)
     st.markdown("""
