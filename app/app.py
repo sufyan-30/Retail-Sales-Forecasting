@@ -347,7 +347,7 @@ with st.sidebar:
     state_holiday_label = st.selectbox("State holiday", list(STATE_HOLIDAY_MAP.keys()))
     school_holiday = st.checkbox("Schools are closed on this day", value=False)
 
-    st.markdown("### 3. Your Inventory Planning Assumptions")
+    st.markdown("### 3.  Inventory Planning Assumptions")
     lead_time_days = st.slider(
         "Supplier delivery time (days)", 1, 14, 2,
         help="How many days it usually takes for new stock to arrive after you place an order with your supplier. "
