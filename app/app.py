@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 # PAGE CONFIG
 # ============================================================
 st.set_page_config(
-    page_title="Retail Sales Forecasting & Inventory Planner",
+    page_title="Retail Sales Forecasting System",
     page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded"
@@ -50,7 +50,7 @@ st.markdown("""
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: #6B7280;
-        margin-top: 1.6rem;
+        margin-top: 0rem;
         margin-bottom: 0.6rem;
     }
     .metric-help {
@@ -190,6 +190,13 @@ st.markdown("""
         section[data-testid="stSidebar"] .stDateInput {
         margin-top: -15px !important;
 }
+
+div[data-testid="stDataFrame"] thead tr th {
+        font-weight: 800 !important;
+        color: #111827 !important;
+        font-size: 0.95rem !important;
+        background-color: #F3F4F6 !important;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -284,7 +291,7 @@ if "forecast_record" not in st.session_state:
 # ============================================================
 # HEADER
 # ============================================================
-st.markdown('<div class="app-title">Retail Sales Forecasting & Inventory Planning System</div>', unsafe_allow_html=True)
+st.markdown('<div class="app-title">Retail Sales Forecasting System</div>', unsafe_allow_html=True)
 st.markdown('<div class="app-subtitle">Predict daily store revenue and get data-driven reorder recommendations</div>', unsafe_allow_html=True)
 
 if not model_loaded:
@@ -334,7 +341,7 @@ with st.sidebar:
         st.markdown(f"**Competition Distance:** {store_row['CompetitionDistance']:.0f} m")
         st.markdown(f"**Recurring Promotion:** {'Yes' if store_row['Promo2']==1 else 'No'}")
 
-    st.markdown("### 2. Today's Promotions & Holidays")
+    st.markdown("### 2. Promotions & Holidays")
     promo = st.checkbox("A promotion is running on this day", value=False,
                          help="Check this if the store is running a short-term sale or discount on the forecast date.")
     state_holiday_label = st.selectbox("State holiday", list(STATE_HOLIDAY_MAP.keys()))
@@ -597,7 +604,7 @@ with tab_about:
     """)
 
 st.markdown(
-    '<div class="footer-note">Retail Sales Forecasting & Inventory Planning System - built by '
+    '<div class="footer-note">Retail Sales Forecasting System - built by '
     'MUHAMMAD SUFYAN | <a href="https://linkedin.com/in/sufyan30" target="_blank">LinkedIn</a> | '
     '<a href="mailto:sufyan30rsk@email.com">Email</a></div>',
     unsafe_allow_html=True
