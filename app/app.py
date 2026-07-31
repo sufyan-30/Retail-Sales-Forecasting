@@ -604,8 +604,8 @@ with tab_about:
     """)
 
 st.markdown(
-    '<div class="footer-note">Retail Sales Forecasting System - built by '
-    'MUHAMMAD SUFYAN | <a href="https://linkedin.com/in/sufyan30" target="_blank">LinkedIn</a> | '
-    '<a href="mailto:sufyan30rsk@email.com">Email</a></div>',
+    '<div class="footer-note">Developed by '
+    'MUHAMMAD SUFYAN • <a href="https://linkedin.com/in/sufyan30" target="_blank">LinkedIn</a> • '
+    '<a href="mailto:sufyan30rsk@gmail.com">Email</a></div>',
     unsafe_allow_html=True
 )
