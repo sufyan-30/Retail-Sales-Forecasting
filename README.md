@@ -93,4 +93,4 @@ streamlit run app.py
 **Muhammad Sufyan**
 Finance professional (4+ years in Accounts Payable, Accounts Receivable, Reconciliation, and MIS Reporting) transitioning into Data Science and Machine Learning.
 
-[LinkedIn](https://linkedin.com/in/YOUR-LINKEDIN) | [GitHub](https://github.com/sufyan-30) | your@email.com
+[LinkedIn](https://linkedin.com/in/sufyan30) | [GitHub](https://github.com/sufyan-30) | sufyan30rsk@gmail.com
