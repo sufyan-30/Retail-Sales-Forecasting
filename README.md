@@ -2,8 +2,8 @@
 
 A machine learning web application that predicts daily store revenue and converts that prediction into practical, data-driven inventory recommendations (safety stock, reorder point, and recommended weekly order value).
 
-**Live App:** [Add your Streamlit Cloud link here]
-**Author:** Muhammad Sufyan | [LinkedIn](https://linkedin.com/in/YOUR-LINKEDIN) | your@email.com
+**Live App:** [https://retail-sales-forecasting-2vj6ysbp3ldtdkg9a8mfnj.streamlit.app/]
+**Author:** Muhammad Sufyan | [LinkedIn](https://linkedin.com/in/sufyan30) | sufyan30rsk@gmail.com
 
 ---
 
